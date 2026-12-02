@@ -39,6 +39,13 @@ jupyter notebook
 * [notebook_duckdb.ipynb](notebook_duckdb.ipynb) (Python: duckdb, pyarrow)
 * [notebook_duckdb.qmd](notebook_duckdb.qmd) (R/Quarto: duckdb, duckplyr): `quarto render notebook_duckdb.qmd`
 
+For the Quarto notebook, install [R](https://cloud.r-project.org/) and [Quarto](https://quarto.org/), then the R packages:
+
+```
+Rscript -e 'install.packages(c("knitr", "rmarkdown", "duckdb", "duckplyr", "fs", "here", "glue", "ggplot2", "dplyr"), repos = "https://cloud.r-project.org")'
+quarto preview notebook_duckdb.qmd
+```
+
 ## parquet-cli
 
 https://formulae.brew.sh/formula/parquet-cli

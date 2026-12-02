@@ -13,4 +13,7 @@ nogit/
 01-nemo-operator/data/*
 !01-nemo-operator/data/.gitkeep
 
+02-nemo-query-examples/*.html
+02-nemo-query-examples/*_files/
+
 .ipynb_checkpoints/
