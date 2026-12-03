@@ -12,6 +12,10 @@ ifeq ($(filter $(NEMO_WORKFLOW),wigits dragen),)
 $(error NEMO_WORKFLOW must be one of: wigits, dragen (got '$(NEMO_WORKFLOW)'))
 endif
 
+# The container can't run host credential helpers (e.g. granted's `credential_process`),
+# so resolve credentials on the host with the cli and pass them in.
+AWS_CREDS = creds="$$(aws configure export-credentials --format env)" && eval "$$creds"
+
 # ---
 
 debug:
@@ -23,15 +27,16 @@ debug:
 dir:
 	@echo "./data/output/nemo/$(NEMO_IMAGE_TAG)/$(RUN_ID)"
 	@mkdir -p "./data/input"
+	@mkdir -p "./data/input/$(RUN_ID)"
 	@mkdir -p "./data/output/nemo/$(NEMO_IMAGE_TAG)/$(RUN_ID)"
 
 # sync only files nemo parses; patterns are derived from the workflow's tool schemas
 sync: dir
-	@docker compose run -q --rm nemo-sync s3sync -w $(NEMO_WORKFLOW) \
+	@$(AWS_CREDS) && docker compose run -q --rm nemo-sync s3sync -w $(NEMO_WORKFLOW) \
 		-s $(NEMO_S3_INPUT) -d ./input/$(RUN_ID)
 
 sync-dryrun: dir
-	@docker compose run -q --rm nemo-sync s3sync -w $(NEMO_WORKFLOW) \
+	@$(AWS_CREDS) && docker compose run -q --rm nemo-sync s3sync -w $(NEMO_WORKFLOW) \
 		-s $(NEMO_S3_INPUT) -d ./input/$(RUN_ID) --dryrun
 
 # print the include/exclude patterns nemo passes to `aws s3 sync`

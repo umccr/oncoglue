@@ -43,9 +43,9 @@ def tidy_cmds(prid: str, workflow: str, src: str) -> list[str]:
     indir = f'input/{workflow}/{prid}'
     outdir = f'output/nemo/{NEMO_IMAGE_TAG}/{workflow}/{prid}'
     # container paths are relative to working_dir /app; host paths to ./data (see compose.yml)
-    sync = f'time docker compose run -q --rm nemo-sync s3sync -w {workflow} -s {src} -d ./{indir}'
+    sync = f'time with_aws_creds docker compose run -q --rm nemo-sync s3sync -w {workflow} -s {src} -d ./{indir}'
     tidy = f'time docker compose run -q --rm nemo tidy -w {workflow} -f parquet -d ./{indir} -o ./{outdir} --ulid --prefix_include --input_id {prid}'
-    return [f'mkdir -p ./data/{outdir}', sync, tidy]
+    return [f'mkdir -p ./data/{indir} ./data/{outdir}', sync, tidy]
 
 
 def push_cmds(prid: str, workflow: str, execute: bool) -> list[str]:
@@ -68,6 +68,12 @@ if __name__ == '__main__':
     print('#!/usr/bin/env bash')
     print('set -euo pipefail')
     print('\n')
+
+    if not args.push:
+        # the container can't run host credential helpers (e.g. granted's credential_process), so
+        # resolve credentials on the host and pass them in as AWS_* env vars.
+        print('with_aws_creds() { (creds="$(aws configure export-credentials --format env)" && eval "$creds" && "$@"); }')
+        print()
 
     print('date')
     print('echo ----------------')
